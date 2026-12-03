@@ -24,7 +24,7 @@ node build/check-pdf.ts            # After a build: export the print fixture to 
 
 ## Toolchain
 
-- **TypeScript 7** (native `tsc`). typescript-eslint doesn't support TS 7, so linting is **Oxlint** with type-aware rules (`oxlint-tsgolint`) — config in `.oxlintrc.json`.
+- **TypeScript 7** (native `tsc`). typescript-eslint doesn't support TS 7, so linting is **Oxlint** with type-aware rules (`oxlint-tsgolint`) — config in `oxlint.config.ts`.
 - **Oxfmt** formats everything (config in `.oxfmtrc.json`): no semicolons, single quotes, trailing commas, 100 columns, sorted imports and Tailwind classes. CSS indentation follows `.editorconfig` (4 spaces).
 - **React Compiler** is enabled via `@rolldown/plugin-babel` + `reactCompilerPreset()` — don't add `useMemo`/`useCallback` for performance alone.
 - **Vite 8** (Rolldown), **Vitest 5**.
@@ -56,7 +56,7 @@ build/             Build-time tooling (render-worker smoke test, PDF check and i
 ### Layers and dependency rules
 
 Imports only point **down** this list. The rules are enforced by
-`no-restricted-imports` overrides in `.oxlintrc.json`, so `pnpm check` fails if
+`no-restricted-imports` overrides in `oxlint.config.ts`, so `pnpm check` fails if
 a boundary is crossed.
 
 | Layer                                                      | May import                                                                                                      |
