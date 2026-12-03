@@ -57,6 +57,7 @@ const DIAGRAM_TYPES = new Set(
     'treeView-beta',
     'eventmodeling',
     'cynefin-beta',
+    'agentflow',
     'agentflow-beta',
     'C4Context',
     'C4Container',
