@@ -182,7 +182,7 @@ const scenarios: Scenario[] = [
       // A contents link that misses the printed copy's ids leads nowhere, and the PDF drops it.
       HEADINGS.slice(1).forEach((heading, index) => {
         const target = contents.links.at(index)
-        const linked = pages.find((page) => page.number === target)
+        const linked = pages.find((page) => page !== contents && page.number === target)
         expect(
           name,
           !!linked?.lines.some((line) => squash(line.text) === squash(heading)),
