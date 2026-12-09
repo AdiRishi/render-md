@@ -13,7 +13,7 @@ import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 
 import { type Browser, chromium } from 'playwright-core'
-import { getDocumentProxy } from 'unpdf'
+import { extractLinkItems, getDocumentProxy } from 'unpdf'
 
 import { type PdfSettings } from '../src/features/workspace/pdf/page-setup.ts'
 import { createShareUrl } from '../src/lib/share-link.ts'
@@ -40,7 +40,14 @@ const PT = 72 / 25.4
 const FOLIO = /^(\d+) \/ (\d+)$/
 
 type Line = { text: string; y: number }
-type Page = { number: number; width: number; height: number; lines: Line[] }
+type Page = {
+  number: number
+  width: number
+  height: number
+  lines: Line[]
+  /** The page each link within the document leads to, in the order the PDF lists them. */
+  links: number[]
+}
 
 type Scenario = {
   name: string
@@ -77,6 +84,7 @@ async function startServer() {
 /** Text lines per page, top to bottom, with the folio and header still in place. */
 async function readPages(bytes: Uint8Array): Promise<Page[]> {
   const pdf = await getDocumentProxy(bytes)
+  const { links } = await extractLinkItems(pdf)
   const pages: Page[] = []
   for (let number = 1; number <= pdf.numPages; number++) {
     const page = await pdf.getPage(number)
@@ -90,7 +98,8 @@ async function readPages(bytes: Uint8Array): Promise<Page[]> {
     const lines = [...rows]
       .map(([y, parts]) => ({ y, text: parts.join(' ').replace(/\s+/g, ' ').trim() }))
       .sort((a, b) => b.y - a.y)
-    pages.push({ number, width, height, lines })
+    const targets = links[number - 1].flatMap((link) => link.targetPageNumber ?? [])
+    pages.push({ number, width, height, lines, links: targets })
   }
   return pages
 }
@@ -170,6 +179,16 @@ const scenarios: Scenario[] = [
       expect(name, squash(textOf(cover)).includes('adalovelace'), 'the title page has no author')
       expect(name, !cover.lines.some((line) => FOLIO.test(line.text)), 'the title page has a folio')
       expect(name, isContents(contents), 'page 2 is not the contents')
+      // A contents link that misses the printed copy's ids leads nowhere, and the PDF drops it.
+      HEADINGS.slice(1).forEach((heading, index) => {
+        const target = contents.links.at(index)
+        const linked = pages.find((page) => page.number === target)
+        expect(
+          name,
+          !!linked?.lines.some((line) => squash(line.text) === squash(heading)),
+          `the contents entry "${heading}" leads to ${target ? `page ${target}` : 'no page'}`,
+        )
+      })
       for (const page of pages.slice(1)) {
         const folio = page.lines.find((line) => FOLIO.test(line.text))?.text
         expect(
