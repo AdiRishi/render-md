@@ -72,6 +72,7 @@ export default defineConfig({
     'import/no-cycle': 'error',
     'unicorn/no-array-sort': 'off',
     'jsx-a11y/no-autofocus': 'off',
+    'jsx-a11y/no-noninteractive-tabindex': ['error', { roles: ['tabpanel', 'separator'] }],
     'typescript/no-unsafe-type-assertion': 'off',
     'typescript/consistent-return': 'off',
     'unicorn/require-post-message-target-origin': 'off',
