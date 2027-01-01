@@ -8,6 +8,7 @@ import { tags as t } from '@lezer/highlight'
  * messages after `:`, comments, directives and style lines.
  */
 
+/** Some types also take a `-beta` suffix, which is stripped before the lookup. `C4` is for `c4-beta`. */
 const DIAGRAM_TYPES = new Set(
   [
     'graph',
@@ -30,35 +31,30 @@ const DIAGRAM_TYPES = new Set(
     'timeline',
     'zenuml',
     'sankey',
-    'sankey-beta',
     'xychart',
-    'xychart-beta',
     'block',
-    'block-beta',
     'packet',
-    'packet-beta',
     'architecture',
-    'architecture-beta',
     'kanban',
-    'radar-beta',
+    'radar',
     'treemap',
-    'treemap-beta',
     'info',
     'ishikawa',
-    'ishikawa-beta',
-    'usecase-beta',
-    'venn-beta',
-    'wardley-beta',
-    'railroad-beta',
-    'railroad-abnf-beta',
-    'railroad-ebnf-beta',
-    'railroad-peg-beta',
-    'swimlane-beta',
-    'treeView-beta',
+    'usecase',
+    'venn',
+    'wardley',
+    'railroad',
+    'railroad-abnf',
+    'railroad-ebnf',
+    'railroad-peg',
+    'swimlane',
+    'treeView',
     'eventmodeling',
-    'cynefin-beta',
+    'cynefin',
     'agentflow',
-    'agentflow-beta',
+    'json',
+    'yaml',
+    'C4',
     'C4Context',
     'C4Container',
     'C4Component',
@@ -232,7 +228,7 @@ const parser: StreamParser<MermaidState> = {
       const lower = text.toLowerCase()
       if (!state.started) {
         state.started = true
-        if (DIAGRAM_TYPES.has(lower)) return 'keyword'
+        if (DIAGRAM_TYPES.has(lower.replace(/-beta$/, ''))) return 'keyword'
       }
       if (DIRECTIONS.has(text)) return 'atom'
       if (TEXT_KEYWORDS.has(lower)) {

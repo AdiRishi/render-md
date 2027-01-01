@@ -1,5 +1,4 @@
-// @vitest-environment jsdom
-import mermaid from 'mermaid'
+import mermaid from '@mermaid-js/mermaid-max'
 import { describe, expect, it } from 'vitest'
 
 import { mermaidViewer } from './mermaid-viewer'
