@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "clean": "rm -rf dist .wrangler .tanstack",
+    "clean": "rm -rf dist .cloudflare .tanstack",
     "dev": "vite dev --port 3000",
     "build": "vite build",
     "preview": "vite preview",
@@ -13,7 +13,7 @@
     "typecheck": "tsc --noEmit",
     "check": "oxfmt --check && oxlint --type-aware && tsc --noEmit",
     "fix": "oxfmt && oxlint --type-aware --fix",
-    "deploy": "wrangler deploy"
+    "deploy": "cf deploy --prebuilt"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
@@ -73,7 +73,7 @@
   },
   "devDependencies": {
     "@babel/core": "^8.1.9",
-    "@cloudflare/vite-plugin": "^1.72.4",
+    "@cloudflare/vite-plugin": "^2.2.3",
     "@rolldown/plugin-babel": "^0.3.2",
     "@tanstack/devtools-vite": "^0.8.8",
     "@testing-library/dom": "^10.4.2",
@@ -86,6 +86,7 @@
     "@types/unist": "^3.0.3",
     "@vitejs/plugin-react": "^6.4.0",
     "babel-plugin-react-compiler": "^1.0.0",
+    "cf": "^1.4.0",
     "jsdom": "^31.3.0",
     "oxfmt": "^0.85.0",
     "oxlint": "^1.100.0",
@@ -95,8 +96,7 @@
     "typescript": "^7.1.2",
     "unpdf": "^3.1.1",
     "vite": "^8.4.6",
-    "vitest": "^5.1.2",
-    "wrangler": "^4.177.0"
+    "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@12.31.0"
 }

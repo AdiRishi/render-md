@@ -38,7 +38,7 @@ export default defineConfig({
   },
   plugins: [
     devtools(),
-    cloudflare({ viteEnvironment: { name: 'ssr' } }),
+    cloudflare(),
     tailwindcss(),
     tanstackStart({
       pages: [

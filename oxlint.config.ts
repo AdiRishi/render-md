@@ -82,7 +82,7 @@ export default defineConfig({
     'import/no-named-as-default-member': 'off',
     'react/jsx-no-constructed-context-values': 'off',
   },
-  ignorePatterns: ['dist', '.tanstack', '.wrangler', 'public', '**/*.gen.ts'],
+  ignorePatterns: ['dist', '.tanstack', '.cloudflare', 'public', '**/*.gen.ts'],
   overrides: [
     restrictImports(
       ['src/lib/**'],

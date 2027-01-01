@@ -6,17 +6,17 @@ Guidance for AI agents working in this repository.
 
 RenderMD is a private, ad-free markdown renderer and editor: paste, drop, open or link any markdown file and read it beautifully typeset. Everything renders in the browser — documents are stored in `localStorage`, and share links carry the document inside the URL fragment (never sent to a server).
 
-Built with TanStack Start (React 19), Tailwind CSS 4, CodeMirror 6, a unified/remark/rehype pipeline running in a Web Worker, Shiki, KaTeX and Mermaid. Deployed to Cloudflare Workers with `@cloudflare/vite-plugin` (config in `wrangler.jsonc`).
+Built with TanStack Start (React 19), Tailwind CSS 4, CodeMirror 6, a unified/remark/rehype pipeline running in a Web Worker, Shiki, KaTeX and Mermaid. Deployed to Cloudflare Workers with `@cloudflare/vite-plugin` (config in `cloudflare.config.ts`).
 
 ## Commands
 
 ```bash
 pnpm dev          # Dev server on :3000 (SSR runs in workerd, as in production)
-pnpm build        # Production build → dist/ (client assets + Worker), plus the sitemap
+pnpm build        # Production build → .cloudflare/output/ (client assets + Worker), plus the sitemap
 pnpm test         # Vitest
 pnpm check        # oxfmt --check + oxlint --type-aware + tsc (TypeScript 7) — what CI runs
 pnpm fix          # Format and auto-fix lint issues
-pnpm deploy       # Deploy dist/ with wrangler
+pnpm deploy       # Deploy the build with Cloudflare's cf CLI
 node build/check-render-worker.ts  # After a build: the worker renders without a DOM
 node build/check-pages.ts          # After a build: the Worker serves every page
 node build/check-pdf.ts            # After a build: export the print fixture to PDF and check the pages

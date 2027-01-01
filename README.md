@@ -58,17 +58,17 @@ pnpm dev        # http://localhost:3000
 | Command       | What it does                                               |
 | ------------- | ---------------------------------------------------------- |
 | `pnpm dev`    | Dev server on port 3000                                    |
-| `pnpm build`  | Production build for Cloudflare Workers (`dist/`)          |
+| `pnpm build`  | Production build for Cloudflare Workers                    |
 | `pnpm test`   | Unit tests (Vitest)                                        |
 | `pnpm check`  | Format check, type-aware lint and typecheck — what CI runs |
 | `pnpm fix`    | Format and auto-fix lint issues                            |
-| `pnpm deploy` | Deploy the build with Wrangler                             |
+| `pnpm deploy` | Deploy the build with Cloudflare's `cf` CLI                |
 
 See [AGENTS.md](AGENTS.md) for an architecture tour and the design system.
 
 ## Deployment
 
-`pnpm build` produces a Cloudflare Worker and its static assets with `@cloudflare/vite-plugin`; the Worker's settings live in `wrangler.jsonc`. CI deploys `main` automatically and uploads a preview version for every pull request.
+`pnpm build` produces a Cloudflare Worker and its static assets with `@cloudflare/vite-plugin`; the Worker's settings live in `cloudflare.config.ts`. CI deploys `main` automatically and deploys a preview of every pull request.
 
 ## License
 

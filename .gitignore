@@ -6,7 +6,7 @@ dist-ssr
 count.txt
 .env
 .tanstack
-.wrangler
+.cloudflare
 .vinxi
 todos.json
 stats.html
