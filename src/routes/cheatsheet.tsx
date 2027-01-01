@@ -5,10 +5,10 @@ import { loadCheatsheet } from '@/features/cheatsheet/data'
 import { cheatsheetHead } from '@/features/cheatsheet/seo'
 
 export const Route = createFileRoute('/cheatsheet')({
-  loader: loadCheatsheet,
+  loader: () => loadCheatsheet(),
   staleTime: Infinity,
   head: cheatsheetHead,
   component: function CheatsheetRoute() {
-    return <CheatsheetPage data={Route.useLoaderData()} />
+    return <CheatsheetPage data={JSON.parse(Route.useLoaderData())} />
   },
 })

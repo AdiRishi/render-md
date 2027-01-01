@@ -9,6 +9,6 @@ export const Route = createFileRoute('/markdown-to-pdf')({
   staleTime: Infinity,
   head: () => guideHead('markdown-to-pdf'),
   component: function MarkdownToPdfRoute() {
-    return <GuidePage slug="markdown-to-pdf" data={Route.useLoaderData()} />
+    return <GuidePage slug="markdown-to-pdf" data={JSON.parse(Route.useLoaderData())} />
   },
 })

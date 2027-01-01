@@ -9,6 +9,6 @@ export const Route = createFileRoute('/markdown-table-generator')({
   staleTime: Infinity,
   head: () => guideHead('markdown-table-generator'),
   component: function MarkdownTableGeneratorRoute() {
-    return <GuidePage slug="markdown-table-generator" data={Route.useLoaderData()} />
+    return <GuidePage slug="markdown-table-generator" data={JSON.parse(Route.useLoaderData())} />
   },
 })

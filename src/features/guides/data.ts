@@ -45,11 +45,11 @@ const renderGuide = createServerFn()
         htmlSources(slug).map((source) => [source, toHtml(rendered[source])]),
       ),
     }
-    // HAST is plain JSON; a string keeps the server-function contract simple.
     return JSON.stringify(data)
   })
 
-/** Route loader: rendered on the server, parsed on whichever side asked. */
-export async function loadGuide(slug: GuideSlug) {
-  return JSON.parse(await renderGuide({ data: slug })) as GuideData
-}
+/**
+ * Route loader. It returns JSON text for the route to parse: the router serializes loader data
+ * into the page with a nesting limit that the HAST of a math formula exceeds.
+ */
+export const loadGuide = (slug: GuideSlug) => renderGuide({ data: slug })
