@@ -64,8 +64,7 @@ export function Diagram({ code, line }: { code: string; line?: number }) {
   const { svg, error } = state
 
   async function renderPng() {
-    const flat = await renderMermaid(code, resolved, look, { htmlLabels: false })
-    return svgToPng(flat, diagramBackground(resolved))
+    return svgToPng(await renderMermaid(code, resolved, look), diagramBackground(resolved))
   }
 
   async function downloadPng() {

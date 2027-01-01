@@ -18,6 +18,7 @@ pnpm check        # oxfmt --check + oxlint --type-aware + tsc (TypeScript 7) —
 pnpm fix          # Format and auto-fix lint issues
 pnpm deploy       # Deploy dist/ with wrangler
 node build/check-render-worker.ts  # After a build: the worker renders without a DOM
+node build/check-pages.ts          # After a build: the Worker serves every page
 node build/check-pdf.ts            # After a build: export the print fixture to PDF and check the pages
                                    # (--url http://localhost:3000 runs it against `pnpm dev`)
 ```
@@ -50,7 +51,7 @@ src/
 ├── lib/           Framework-free helpers (utils → cn, format, platform, download, seo, share-link).
 ├── styles/        Global CSS: Tailwind entry (app.css) and color tokens (tokens.css).
 └── router.tsx
-build/             Build-time tooling (render-worker smoke test, PDF check and its fixture, OG images) — never shipped.
+build/             Build-time tooling (render-worker smoke test, page check, PDF check and its fixture, OG images) — never shipped.
 ```
 
 ### Layers and dependency rules

@@ -25,7 +25,11 @@ export type CheatsheetData = {
 
 const tipsMarkdown = (tips: string[]) => tips.map((tip) => `- ${tip}`).join('\n')
 
-const renderCheatsheet = createServerFn().handler(async () => {
+/**
+ * Route loader. It returns JSON text for the route to parse: the router serializes loader data
+ * into the page with a nesting limit that the HAST of a math formula exceeds.
+ */
+export const loadCheatsheet = createServerFn().handler(async () => {
   const { renderStatic } = await import('@/features/markdown/engine/render-static')
   const entries = SECTIONS.flatMap((section) => section.entries)
   const tipSections = SECTIONS.flatMap((section) =>
@@ -45,11 +49,5 @@ const renderCheatsheet = createServerFn().handler(async () => {
     ),
     faq: FAQ.map((item) => rendered[item.answer]),
   }
-  // HAST is plain JSON; a string keeps the server-function contract simple.
   return JSON.stringify(data)
 })
-
-/** Route loader: rendered on the server, parsed on whichever side asked. */
-export async function loadCheatsheet() {
-  return JSON.parse(await renderCheatsheet()) as CheatsheetData
-}

@@ -9,6 +9,6 @@ export const Route = createFileRoute('/mermaid-viewer')({
   staleTime: Infinity,
   head: () => guideHead('mermaid-viewer'),
   component: function MermaidViewerRoute() {
-    return <GuidePage slug="mermaid-viewer" data={Route.useLoaderData()} />
+    return <GuidePage slug="mermaid-viewer" data={JSON.parse(Route.useLoaderData())} />
   },
 })

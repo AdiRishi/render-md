@@ -833,14 +833,6 @@
     padding: 1.4em 1em;
     overflow-x: auto;
 }
-/* Edge labels sit on the page colour, with a little air so the line stops short of the text. */
-.doc .diagram-canvas foreignObject {
-    overflow: visible;
-}
-.doc .diagram-canvas .labelBkg {
-    background: var(--paper);
-    box-shadow: 0 0 0 4px var(--paper);
-}
 .doc .diagram-canvas svg {
     max-width: 100%;
     height: auto;

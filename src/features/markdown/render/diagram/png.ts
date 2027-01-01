@@ -1,8 +1,6 @@
 /**
  * Rasterizes a Mermaid SVG to PNG. The SVG is drawn into a canvas as an image, so
- * it can't reach the page's fonts: Hanken Grotesk is embedded as a data URL, and
- * the diagram should be rendered without HTML labels (`foreignObject` taints the
- * canvas in Safari).
+ * it can't reach the page's fonts: Hanken Grotesk is embedded as a data URL.
  */
 import hankenGroteskWoff2 from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url'
 

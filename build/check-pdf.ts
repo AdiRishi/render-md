@@ -7,7 +7,6 @@
  *   node build/check-pdf.ts --url <origin>  Use a running server, such as `pnpm dev`
  *   node build/check-pdf.ts --out <dir>     Keep the PDFs (default: dist/pdf-check)
  */
-import { spawn } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
@@ -17,6 +16,7 @@ import { extractLinkItems, getDocumentProxy } from 'unpdf'
 
 import { type PdfSettings } from '../src/features/workspace/pdf/page-setup.ts'
 import { createShareUrl } from '../src/lib/share-link.ts'
+import { startPreview } from './preview-server.ts'
 
 const { values: args } = parseArgs({
   options: { url: { type: 'string' }, out: { type: 'string', default: 'dist/pdf-check' } },
@@ -61,24 +61,6 @@ type Scenario = {
 const failures: string[] = []
 function expect(scenario: string, condition: boolean, message: string) {
   if (!condition) failures.push(`${scenario}: ${message}`)
-}
-
-async function startServer() {
-  if (args.url) return { origin: args.url, stop: () => undefined }
-  const port = 4173
-  // A process group of its own, so stopping it also stops vite and the workerd it starts.
-  const server = spawn(
-    'pnpm',
-    ['exec', 'vite', 'preview', '--port', String(port), '--strictPort'],
-    { stdio: ['ignore', 'pipe', 'inherit'], detached: true },
-  )
-  await new Promise<void>((ready, fail) => {
-    server.stdout.on('data', (chunk: Buffer) => {
-      if (chunk.toString().includes(`${port}`)) ready()
-    })
-    server.on('exit', (code) => fail(new Error(`vite preview exited with code ${code}`)))
-  })
-  return { origin: `http://localhost:${port}`, stop: () => process.kill(-server.pid!) }
 }
 
 /** Text lines per page, top to bottom, with the folio and header still in place. */
@@ -318,7 +300,7 @@ async function exportPdf(browser: Browser, origin: string, scenario: Scenario) {
   return { bytes, diagram }
 }
 
-const server = await startServer()
+const server = args.url ? { origin: args.url, stop: () => undefined } : await startPreview()
 const browser = await chromium.launch()
 mkdirSync(args.out, { recursive: true })
 try {

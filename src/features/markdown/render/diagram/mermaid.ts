@@ -1,12 +1,7 @@
-import type Mermaid from 'mermaid'
-
 import { type DiagramLook } from '../typesets'
 
 type ResolvedTheme = 'light' | 'dark'
-type MermaidApi = typeof Mermaid
 
-let mermaidPromise: Promise<MermaidApi> | null = null
-let queue: Promise<unknown> = Promise.resolve()
 let counter = 0
 const cache = new Map<string, Promise<string>>()
 /** Finished SVGs by the same key, so a diagram drawn before can appear without waiting. */
@@ -77,65 +72,45 @@ const PALETTES: Record<ResolvedTheme, Record<string, string>> = {
   },
 }
 
-function loadMermaid() {
-  // Diagrams render in effects only. The SSR branch keeps Mermaid out of the server bundle.
-  if (import.meta.env.SSR) throw new Error('Mermaid renders in the browser only.')
-  mermaidPromise ??= import('mermaid').then((module) => module.default)
-  return mermaidPromise
-}
-
-/** Mermaid keeps global state, so renders must run one at a time. */
-function enqueue<T>(task: () => Promise<T>) {
-  const run = queue.then(task, task)
-  queue = run.catch(() => undefined)
-  return run
-}
-
 /** The page color behind a diagram, for exports that need an opaque background. */
 export const diagramBackground = (theme: ResolvedTheme) => PALETTES[theme].background
 
-const cacheKey = (code: string, theme: ResolvedTheme, look: DiagramLook, htmlLabels: boolean) =>
-  `${theme}|${look}|${htmlLabels}|${code}`
+const cacheKey = (code: string, theme: ResolvedTheme, look: DiagramLook) =>
+  `${theme}|${look}|${code}`
 
 /** The SVG of a diagram that has already been drawn with these settings, if any. */
 export const drawnMermaid = (code: string, theme: ResolvedTheme, look: DiagramLook) =>
-  drawn.get(cacheKey(code, theme, look, true))
+  drawn.get(cacheKey(code, theme, look))
 
-/**
- * Renders a diagram to an SVG string. `htmlLabels: false` draws labels as SVG text
- * instead of `foreignObject` HTML, which images and canvases can rasterize safely.
- */
-export function renderMermaid(
-  code: string,
-  theme: ResolvedTheme,
-  look: DiagramLook,
-  { htmlLabels = true } = {},
-) {
-  const key = cacheKey(code, theme, look, htmlLabels)
+async function draw(code: string, theme: ResolvedTheme, look: DiagramLook) {
+  // Diagrams render in effects only. The SSR branch keeps Mermaid out of the server bundle.
+  if (import.meta.env.SSR) throw new Error('Mermaid renders in the browser only.')
+  const { default: mermaid } = await import('@mermaid-js/mermaid-max')
+  const { svg } = await mermaid.render(`mermaid-${++counter}`, code, {
+    config: {
+      securityLevel: 'strict',
+      theme: 'base',
+      look: look === 'sketch' ? 'handDrawn' : undefined,
+      fontFamily: 'Hanken Grotesk Variable, ui-sans-serif, sans-serif',
+      themeVariables: { ...PALETTES[theme], fontSize: '15px' },
+      // Each theme draws its own SVG, and a downloaded one may open in an editor without CSS variables.
+      output: { cssVariables: false },
+      // Mermaid's default minimum node width (120px) makes diagrams so wide that fitting them shrinks the labels.
+      flowchart: { padding: 14, minNodeWidth: 64 },
+      // Gantt charts default to 1200px wide, which shrinks to unreadable. Lay them out at the document's measure.
+      gantt: { useWidth: 560 },
+    },
+  })
+  return svg
+}
+
+/** Renders a diagram to an SVG string. */
+export function renderMermaid(code: string, theme: ResolvedTheme, look: DiagramLook) {
+  const key = cacheKey(code, theme, look)
   const cached = cache.get(key)
   if (cached) return cached
 
-  const result = enqueue(async () => {
-    const mermaid = await loadMermaid()
-    mermaid.initialize({
-      startOnLoad: false,
-      securityLevel: 'strict',
-      theme: 'base',
-      look: look === 'sketch' ? 'handDrawn' : 'classic',
-      handDrawnSeed: 7,
-      fontFamily: 'Hanken Grotesk Variable, ui-sans-serif, sans-serif',
-      themeVariables: { ...PALETTES[theme], fontSize: '15px' },
-      htmlLabels,
-      // Mermaid's default minimum node width (120px) makes diagrams so wide that fitting them shrinks the labels.
-      flowchart: { curve: 'basis', padding: 14, minNodeWidth: 64 },
-      // Gantt charts take their container's width, which a detached render doesn't have, so
-      // they default to 1200px and shrink to unreadable. Lay them out at the document's measure.
-      gantt: { useWidth: 560 },
-      suppressErrorRendering: true,
-    })
-    const { svg } = await mermaid.render(`mermaid-${++counter}`, code)
-    return svg
-  })
+  const result = draw(code, theme, look)
 
   cache.set(key, result)
   result.then(

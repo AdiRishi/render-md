@@ -9,6 +9,6 @@ export const Route = createFileRoute('/markdown-to-html')({
   staleTime: Infinity,
   head: () => guideHead('markdown-to-html'),
   component: function MarkdownToHtmlRoute() {
-    return <GuidePage slug="markdown-to-html" data={Route.useLoaderData()} />
+    return <GuidePage slug="markdown-to-html" data={JSON.parse(Route.useLoaderData())} />
   },
 })

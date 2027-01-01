@@ -37,6 +37,15 @@ describe('mermaid tokenizer', () => {
     ])
   })
 
+  it('recognises a diagram type with and without its beta suffix', () => {
+    expect(['radar', 'radar-beta', 'c4-beta', 'json'].map((type) => tokenize(type))).toEqual([
+      [['radar', 'keyword']],
+      [['radar-beta', 'keyword']],
+      [['c4-beta', 'keyword']],
+      [['json', 'keyword']],
+    ])
+  })
+
   it('highlights sequence messages', () => {
     expect(tokenize('sequenceDiagram\n  Alice->>Bob: Hi there')).toEqual([
       ['sequenceDiagram', 'keyword'],
