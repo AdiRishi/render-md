@@ -16,7 +16,7 @@ import type {
   RenderResponse,
 } from '../src/features/markdown/worker/render.worker.ts'
 
-const assets = resolve('dist/client/assets')
+const assets = resolve('.cloudflare/output/v1/workers/default/assets/assets')
 const file = readdirSync(assets).find((name) => /^render\.worker-.+\.js$/.test(name))
 if (!file) throw new Error(`No render worker bundle in ${assets}. Run \`pnpm build\` first.`)
 
